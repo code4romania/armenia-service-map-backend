@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Header, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { Role } from '../../common/enums/role.enum.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
@@ -14,6 +15,7 @@ import { DeleteNeedUseCase } from '../../usecases/needs/delete-need.usecase.js';
 import { GetNeedsMapUseCase } from '../../usecases/needs/get-needs-map.usecase.js';
 import { AddNeedCommentUseCase } from '../../usecases/needs/add-need-comment.usecase.js';
 import { GetNeedEventsUseCase } from '../../usecases/needs/get-need-events.usecase.js';
+import { ExportNeedsCsvUseCase } from '../../usecases/needs/export-needs-csv.usecase.js';
 
 @Controller('admin/needs')
 @Roles(Role.SUPER_ADMIN)
@@ -27,6 +29,7 @@ export class NeedsController {
     private readonly getNeedsMap: GetNeedsMapUseCase,
     private readonly addNeedComment: AddNeedCommentUseCase,
     private readonly getNeedEvents: GetNeedEventsUseCase,
+    private readonly exportCsv: ExportNeedsCsvUseCase,
   ) {}
 
   @Get()
@@ -37,6 +40,24 @@ export class NeedsController {
   @Get('map')
   async map() {
     return this.getNeedsMap.execute();
+  }
+
+  @Get('export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  async export(@Query() query: NeedQueryDto, @Res({ passthrough: true }) res: Response) {
+    const { search, status, regionId, assignedOrganisationId, tagId, tagIds, startDate, endDate } = query;
+    const { filename, csv } = await this.exportCsv.execute({
+      search,
+      status,
+      regionId,
+      assignedOrganisationId,
+      tagId,
+      tagIds,
+      startDate,
+      endDate,
+    });
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return csv;
   }
 
   @Get(':id')
