@@ -72,6 +72,7 @@ import { DeleteNeedUseCase } from './needs/delete-need.usecase.js';
 import { GetNeedsMapUseCase } from './needs/get-needs-map.usecase.js';
 import { AddNeedCommentUseCase } from './needs/add-need-comment.usecase.js';
 import { GetNeedEventsUseCase } from './needs/get-need-events.usecase.js';
+import { ExportNeedsCsvUseCase } from './needs/export-needs-csv.usecase.js';
 // Analytics
 import { LogSearchUseCase } from './analytics/log-search.usecase.js';
 import { GetOverviewUseCase } from './analytics/get-overview.usecase.js';
@@ -164,6 +165,7 @@ const needUseCases = [
   GetNeedsMapUseCase,
   AddNeedCommentUseCase,
   GetNeedEventsUseCase,
+  ExportNeedsCsvUseCase,
 ];
 
 const analyticsUseCases = [

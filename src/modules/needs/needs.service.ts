@@ -15,6 +15,17 @@ const needInclude = {
   tags: { include: { needTag: { select: { id: true, name: true, slug: true } } } },
 } as const;
 
+export interface NeedFilters {
+  search?: string;
+  status?: NeedStatus;
+  regionId?: string;
+  assignedOrganisationId?: string;
+  tagId?: string;
+  tagIds?: string[];
+  startDate?: string;
+  endDate?: string;
+}
+
 @Injectable()
 export class NeedsService {
   constructor(
@@ -23,17 +34,33 @@ export class NeedsService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  async findMany(query: PaginationQuery & {
-    search?: string;
-    status?: NeedStatus;
-    regionId?: string;
-    assignedOrganisationId?: string;
-    tagId?: string;
-    tagIds?: string[];
-    startDate?: string;
-    endDate?: string;
-  }) {
-    const { page = 1, perPage = 10, sortBy = 'createdAt', sortOrder = 'desc', search, status, regionId, assignedOrganisationId, tagId, tagIds, startDate, endDate } = query;
+  async findMany(query: PaginationQuery & NeedFilters) {
+    const { page = 1, perPage = 10, sortBy = 'createdAt', sortOrder = 'desc' } = query;
+    const where = this.buildWhere(query);
+
+    const [data, total] = await Promise.all([
+      this.prisma.needReport.findMany({
+        where,
+        orderBy: { [sortBy]: sortOrder },
+        skip: (page - 1) * perPage,
+        take: perPage,
+        include: needInclude,
+      }),
+      this.prisma.needReport.count({ where }),
+    ]);
+
+    return paginatedResult(data, total, page, perPage);
+  }
+
+  async findAll(filters: NeedFilters) {
+    return this.prisma.needReport.findMany({
+      where: this.buildWhere(filters),
+      orderBy: { createdAt: 'desc' },
+      include: needInclude,
+    });
+  }
+
+  private buildWhere({ search, status, regionId, assignedOrganisationId, tagId, tagIds, startDate, endDate }: NeedFilters) {
     const tagFilter = tagIds && tagIds.length > 0 ? tagIds : tagId ? [tagId] : undefined;
 
     const createdAt: { gte?: Date; lt?: Date } = {};
@@ -45,7 +72,7 @@ export class NeedsService {
       createdAt.lt = end;
     }
 
-    const where = {
+    return {
       ...(status ? { status } : {}),
       ...(regionId ? { regionId } : {}),
       ...(assignedOrganisationId ? { assignedOrganisationId } : {}),
@@ -60,19 +87,6 @@ export class NeedsService {
           }
         : {}),
     };
-
-    const [data, total] = await Promise.all([
-      this.prisma.needReport.findMany({
-        where,
-        orderBy: { [sortBy]: sortOrder },
-        skip: (page - 1) * perPage,
-        take: perPage,
-        include: needInclude,
-      }),
-      this.prisma.needReport.count({ where }),
-    ]);
-
-    return paginatedResult(data, total, page, perPage);
   }
 
   async findOne(id: string) {
