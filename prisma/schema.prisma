@@ -116,6 +116,7 @@ model Organisation {
   users               User[]
   services            Service[]
   assignedNeedReports NeedReport[]
+  needReportViews     NeedReportView[]
 
   @@map("organisations")
 }
@@ -151,6 +152,7 @@ model User {
 
   organisation     Organisation?    @relation(fields: [organisationId], references: [id])
   needReportEvents NeedReportEvent[]
+  needReportViews  NeedReportView[]
   notifications    Notification[]
 
   @@map("users")
@@ -282,6 +284,7 @@ model NeedReport {
   assignedOrganisation Organisation?      @relation(fields: [assignedOrganisationId], references: [id])
   tags                 NeedReportTag[]
   events               NeedReportEvent[]
+  views                NeedReportView[]
 
   @@map("need_reports")
 }
@@ -311,6 +314,26 @@ model NeedReportEvent {
 
   @@index([needReportId, createdAt])
   @@map("need_report_events")
+}
+
+// First/last time an org admin opened a need report (indicator 2.2.1).
+// Kept out of NeedReportEvent so views don't clutter the need timeline.
+model NeedReportView {
+  id             String   @id @default(uuid())
+  needReportId   String   @map("need_report_id")
+  userId         String   @map("user_id")
+  organisationId String   @map("organisation_id")
+  firstViewedAt  DateTime @default(now()) @map("first_viewed_at")
+  lastViewedAt   DateTime @default(now()) @map("last_viewed_at")
+  viewCount      Int      @default(1) @map("view_count")
+
+  needReport   NeedReport   @relation(fields: [needReportId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@unique([needReportId, userId])
+  @@index([needReportId])
+  @@map("need_report_views")
 }
 
 model Notification {

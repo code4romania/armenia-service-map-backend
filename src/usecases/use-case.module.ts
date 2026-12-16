@@ -73,6 +73,7 @@ import { GetNeedsMapUseCase } from './needs/get-needs-map.usecase.js';
 import { AddNeedCommentUseCase } from './needs/add-need-comment.usecase.js';
 import { GetNeedEventsUseCase } from './needs/get-need-events.usecase.js';
 import { ExportNeedsCsvUseCase } from './needs/export-needs-csv.usecase.js';
+import { RecordNeedViewUseCase } from './needs/record-need-view.usecase.js';
 // Analytics
 import { LogSearchUseCase } from './analytics/log-search.usecase.js';
 import { GetOverviewUseCase } from './analytics/get-overview.usecase.js';
@@ -88,6 +89,8 @@ import { GetLeastUsedFiltersUseCase } from './analytics/get-least-used-filters.u
 import { GetFilterHeatmapUseCase } from './analytics/get-filter-heatmap.usecase.js';
 import { GetDashboardTrendsUseCase } from './analytics/get-dashboard-trends.usecase.js';
 import { GetOrgDashboardTrendsUseCase } from './analytics/get-org-dashboard-trends.usecase.js';
+import { GetNeedIndicatorsUseCase } from './analytics/get-need-indicators.usecase.js';
+import { ExportNeedIndicatorsCsvUseCase } from './analytics/export-need-indicators-csv.usecase.js';
 // Upload
 import { GetPresignedUrlUseCase } from './upload/get-presigned-url.usecase.js';
 // Notifications
@@ -166,6 +169,7 @@ const needUseCases = [
   AddNeedCommentUseCase,
   GetNeedEventsUseCase,
   ExportNeedsCsvUseCase,
+  RecordNeedViewUseCase,
 ];
 
 const analyticsUseCases = [
@@ -183,6 +187,8 @@ const analyticsUseCases = [
   GetFilterHeatmapUseCase,
   GetDashboardTrendsUseCase,
   GetOrgDashboardTrendsUseCase,
+  GetNeedIndicatorsUseCase,
+  ExportNeedIndicatorsCsvUseCase,
 ];
 
 const feedbackUseCases = [

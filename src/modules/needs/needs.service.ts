@@ -269,6 +269,30 @@ export class NeedsService {
     });
   }
 
+  /** Records that an org admin opened a need: first view creates the row, later views bump it. */
+  async recordView(
+    needReportId: string,
+    userId: string,
+    organisationId: string,
+  ) {
+    const now = new Date();
+    await this.prisma.needReportView.upsert({
+      where: { needReportId_userId: { needReportId, userId } },
+      create: {
+        needReportId,
+        userId,
+        organisationId,
+        firstViewedAt: now,
+        lastViewedAt: now,
+      },
+      update: {
+        lastViewedAt: now,
+        viewCount: { increment: 1 },
+        organisationId,
+      },
+    });
+  }
+
   async verifyAssignment(needId: string, organisationId: string) {
     const need = await this.findOne(needId);
     if (need.assignedOrganisationId !== organisationId) {

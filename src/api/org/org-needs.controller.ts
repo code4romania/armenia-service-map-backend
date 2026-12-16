@@ -11,6 +11,7 @@ import { UpdateNeedUseCase } from '../../usecases/needs/update-need.usecase.js';
 import { GetNeedsMapUseCase } from '../../usecases/needs/get-needs-map.usecase.js';
 import { AddNeedCommentUseCase } from '../../usecases/needs/add-need-comment.usecase.js';
 import { GetNeedEventsUseCase } from '../../usecases/needs/get-need-events.usecase.js';
+import { RecordNeedViewUseCase } from '../../usecases/needs/record-need-view.usecase.js';
 import { NeedsService } from '../../modules/needs/needs.service.js';
 import { DomainExceptionService } from '../../infrastructure/exceptions/domain-exception.service.js';
 import type { AuthenticatedRequest } from '../../common/interfaces/authenticated-request.interface.js';
@@ -25,6 +26,7 @@ export class OrgNeedsController {
     private readonly getNeedsMap: GetNeedsMapUseCase,
     private readonly addNeedComment: AddNeedCommentUseCase,
     private readonly getNeedEvents: GetNeedEventsUseCase,
+    private readonly recordNeedView: RecordNeedViewUseCase,
     private readonly needsService: NeedsService,
     private readonly exceptions: DomainExceptionService,
   ) {}
@@ -46,9 +48,19 @@ export class OrgNeedsController {
   }
 
   @Get(':id')
-  async getOne(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
-    await this.needsService.verifyAssignment(id, this.getOrgId(req));
-    return this.getOneNeed.execute(id);
+  async getOne(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @CurrentUser('sub') userId: string,
+  ) {
+    const orgId = this.getOrgId(req);
+    await this.needsService.verifyAssignment(id, orgId);
+    // Indicator 2.2.1: count the need as opened by its NGO. Never throws.
+    const [need] = await Promise.all([
+      this.getOneNeed.execute(id),
+      this.recordNeedView.execute(id, userId, orgId),
+    ]);
+    return need;
   }
 
   @Patch(':id')

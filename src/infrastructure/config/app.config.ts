@@ -74,6 +74,15 @@ export class AppConfig {
   @IsOptional()
   @IsString()
   SES_REGION?: string;
+
+  // Optional: read-only Sentry API token (scope org:read) for the indicators
+  // page (uptime + error counts). Unset = monitoring section is omitted.
+  @IsOptional()
+  @IsString()
+  SENTRY_API_TOKEN?: string;
+
+  @IsString()
+  SENTRY_ORG: string = 'code4romania';
 }
 
 export function validate(config: Record<string, unknown>) {

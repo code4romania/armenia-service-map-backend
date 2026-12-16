@@ -1,10 +1,12 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { Role } from '../../common/enums/role.enum.js';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import { AnalyticsLimitQueryDto } from './dto/analytics-limit-query.dto.js';
 import { SearchFrequencyQueryDto } from './dto/search-frequency-query.dto.js';
 import { DashboardTrendsQueryDto } from './dto/dashboard-trends-query.dto.js';
+import { IndicatorsQueryDto } from './dto/indicators-query.dto.js';
 import { GetOverviewUseCase } from '../../usecases/analytics/get-overview.usecase.js';
 import { GetSearchStatsUseCase } from '../../usecases/analytics/get-search-stats.usecase.js';
 import { GetFilterStatsUseCase } from '../../usecases/analytics/get-filter-stats.usecase.js';
@@ -16,6 +18,8 @@ import { GetAllSearchesUseCase } from '../../usecases/analytics/get-all-searches
 import { GetMostUsedFiltersUseCase } from '../../usecases/analytics/get-most-used-filters.usecase.js';
 import { GetLeastUsedFiltersUseCase } from '../../usecases/analytics/get-least-used-filters.usecase.js';
 import { GetFilterHeatmapUseCase } from '../../usecases/analytics/get-filter-heatmap.usecase.js';
+import { GetNeedIndicatorsUseCase } from '../../usecases/analytics/get-need-indicators.usecase.js';
+import { ExportNeedIndicatorsCsvUseCase } from '../../usecases/analytics/export-need-indicators-csv.usecase.js';
 
 @Controller('admin/analytics')
 @Roles(Role.SUPER_ADMIN)
@@ -32,7 +36,30 @@ export class AnalyticsController {
     private readonly getMostUsedFilters: GetMostUsedFiltersUseCase,
     private readonly getLeastUsedFilters: GetLeastUsedFiltersUseCase,
     private readonly getFilterHeatmap: GetFilterHeatmapUseCase,
+    private readonly getNeedIndicators: GetNeedIndicatorsUseCase,
+    private readonly exportNeedIndicators: ExportNeedIndicatorsCsvUseCase,
   ) {}
+
+  // Indicator 2.2.1 (needs map functionality). `export` is declared before
+  // the JSON route and before any future `:param` routes.
+  @Get('indicators/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  async indicatorsExport(
+    @Query() query: IndicatorsQueryDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { filename, csv } = await this.exportNeedIndicators.execute({
+      from: query.from,
+      to: query.to,
+    });
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return csv;
+  }
+
+  @Get('indicators')
+  async indicators(@Query() query: IndicatorsQueryDto) {
+    return this.getNeedIndicators.execute({ from: query.from, to: query.to });
+  }
 
   @Get('overview')
   async overview() {
