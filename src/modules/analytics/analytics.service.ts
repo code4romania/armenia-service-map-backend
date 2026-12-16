@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { PaginationQuery } from '../../common/interfaces/pagination.interface.js';
 import { paginatedResult } from '../../infrastructure/base/base-crud.service.js';
+import type { NeedIndicatorRow } from './need-indicators.js';
 
 type SearchFrequencyPeriod = 'day' | 'week' | 'month';
 type SortDirection = 'asc' | 'desc';
@@ -240,6 +241,70 @@ export class AnalyticsService {
 
   async getFilterStats() {
     return this.getMostUsedFilters(20);
+  }
+
+  /** createdAt of the oldest need report, or null when there are none. */
+  async getFirstNeedReportDate(): Promise<Date | null> {
+    const first = await this.prisma.needReport.findFirst({
+      orderBy: { createdAt: 'asc' },
+      select: { createdAt: true },
+    });
+    return first?.createdAt ?? null;
+  }
+
+  /**
+   * One row per need report created in [start, end), with whether the
+   * assigned organisation viewed it / acted on it and how fast (indicator 2.2.1).
+   * Timestamps are stored as UTC `timestamp` columns; bounds are passed as UTC
+   * strings and months are bucketed in Yerevan time (+04:00).
+   */
+  async getNeedIndicatorRows(
+    start: Date,
+    end: Date,
+  ): Promise<NeedIndicatorRow[]> {
+    const startUtc = start.toISOString().replace('Z', '');
+    const endUtc = end.toISOString().replace('Z', '');
+    const rows = await this.prisma.$queryRaw<
+      {
+        month: string;
+        assigned: boolean;
+        viewed: boolean;
+        with_action: boolean;
+        hours_to_open: number | null;
+      }[]
+    >`
+      SELECT
+        to_char(nr.created_at + INTERVAL '4 hours', 'YYYY-MM') AS month,
+        (nr.assigned_organisation_id IS NOT NULL) AS assigned,
+        (v.first_view IS NOT NULL) AS viewed,
+        (e.first_action IS NOT NULL) AS with_action,
+        (EXTRACT(EPOCH FROM (LEAST(v.first_view, e.first_action) - nr.created_at)) / 3600.0)::float8 AS hours_to_open
+      FROM need_reports nr
+      LEFT JOIN LATERAL (
+        SELECT MIN(vw.first_viewed_at) AS first_view
+        FROM need_report_views vw
+        WHERE vw.need_report_id = nr.id
+          AND vw.organisation_id = nr.assigned_organisation_id
+      ) v ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT MIN(ev.created_at) AS first_action
+        FROM need_report_events ev
+        JOIN users u ON u.id = ev.user_id
+        WHERE ev.need_report_id = nr.id
+          AND u.organisation_id = nr.assigned_organisation_id
+          AND ev.event_type <> 'ASSIGNED'
+      ) e ON TRUE
+      WHERE nr.created_at >= ${startUtc}::timestamp
+        AND nr.created_at < ${endUtc}::timestamp
+    `;
+
+    return rows.map((r) => ({
+      month: r.month,
+      assigned: r.assigned,
+      viewed: r.viewed,
+      withAction: r.with_action,
+      hoursToOpen: r.hours_to_open === null ? null : Number(r.hours_to_open),
+    }));
   }
 
   async getOrgOverview(organisationId: string) {
