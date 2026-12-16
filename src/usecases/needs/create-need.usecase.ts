@@ -5,6 +5,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { NotificationsService } from '../../modules/notifications/notifications.service.js';
 import { EmailService } from '../../infrastructure/email/email.service.js';
 import { Role } from '../../common/enums/role.enum.js';
+import { UserStatus } from '../../common/enums/user-status.enum.js';
 import { NotificationType } from '../../common/enums/notification-type.enum.js';
 
 @Injectable()
@@ -50,7 +51,7 @@ export class CreateNeedUseCase {
     region?: { name: string } | null;
   }) {
     const superAdmins = await this.prisma.user.findMany({
-      where: { role: Role.SUPER_ADMIN, deletedAt: null },
+      where: { role: Role.SUPER_ADMIN, status: UserStatus.ACTIVE, deletedAt: null },
       select: { id: true, email: true },
     });
     if (!superAdmins.length) return;

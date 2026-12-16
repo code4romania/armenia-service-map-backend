@@ -99,7 +99,7 @@ export class ApproveOrganisationUseCase {
     });
 
     const superAdmins = await this.prisma.user.findMany({
-      where: { role: Role.SUPER_ADMIN, deletedAt: null, id: { not: reviewerId } },
+      where: { role: Role.SUPER_ADMIN, status: UserStatus.ACTIVE, deletedAt: null, id: { not: reviewerId } },
       select: { id: true },
     });
 

@@ -37,6 +37,12 @@ describe('RejectOrganisationUseCase', () => {
 
     const result = await useCase.execute('org-1', 'admin-1', 'Insufficient details');
 
+    expect(userFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { role: 'SUPER_ADMIN', status: 'ACTIVE', deletedAt: null, id: { not: 'admin-1' } },
+      }),
+    );
+
     expect(organisationUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'org-1' },

@@ -42,6 +42,16 @@ const input = {
 };
 
 describe('CreateNeedUseCase', () => {
+  it('only notifies active super admins (not pending or suspended)', async () => {
+    const { useCase, prisma } = makeDeps();
+    await useCase.execute(input);
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { role: 'SUPER_ADMIN', status: 'ACTIVE', deletedAt: null },
+      }),
+    );
+  });
+
   it('creates the need report and returns it', async () => {
     const { useCase, need } = makeDeps();
     const result = await useCase.execute(input);

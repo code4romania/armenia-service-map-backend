@@ -6,6 +6,7 @@ import { NotificationsService } from '../../modules/notifications/notifications.
 import { EmailService } from '../../infrastructure/email/email.service.js';
 import { OrganisationStatus } from '../../common/enums/organisation-status.enum.js';
 import { Role } from '../../common/enums/role.enum.js';
+import { UserStatus } from '../../common/enums/user-status.enum.js';
 import { NotificationType } from '../../common/enums/notification-type.enum.js';
 
 @Injectable()
@@ -40,7 +41,7 @@ export class CreateJoinNetworkRequestUseCase {
     });
 
     const superAdmins = await this.prisma.user.findMany({
-      where: { role: Role.SUPER_ADMIN, deletedAt: null },
+      where: { role: Role.SUPER_ADMIN, status: UserStatus.ACTIVE, deletedAt: null },
       select: { id: true, email: true },
     });
 
