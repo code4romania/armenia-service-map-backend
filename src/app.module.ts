@@ -18,9 +18,11 @@ import { EmailModule } from './infrastructure/email/email.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ApiModule } from './api/api.module.js';
+import { SentryModule } from '@sentry/nestjs/setup';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
       validate,
