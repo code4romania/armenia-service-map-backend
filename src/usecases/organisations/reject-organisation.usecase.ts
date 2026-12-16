@@ -6,6 +6,7 @@ import { DomainExceptionService } from '../../infrastructure/exceptions/domain-e
 import { EmailService } from '../../infrastructure/email/email.service.js';
 import { NotificationsService } from '../../modules/notifications/notifications.service.js';
 import { Role } from '../../common/enums/role.enum.js';
+import { UserStatus } from '../../common/enums/user-status.enum.js';
 import { NotificationType } from '../../common/enums/notification-type.enum.js';
 import { splitContactName } from './helpers/join-network-invitation.js';
 
@@ -55,7 +56,7 @@ export class RejectOrganisationUseCase {
     }
 
     const superAdmins = await this.prisma.user.findMany({
-      where: { role: Role.SUPER_ADMIN, deletedAt: null, id: { not: reviewerId } },
+      where: { role: Role.SUPER_ADMIN, status: UserStatus.ACTIVE, deletedAt: null, id: { not: reviewerId } },
       select: { id: true },
     });
 

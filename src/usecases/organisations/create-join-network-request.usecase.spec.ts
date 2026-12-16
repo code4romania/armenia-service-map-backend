@@ -54,6 +54,11 @@ describe('CreateJoinNetworkRequestUseCase', () => {
         type: 'ORG_PENDING_REVIEW',
       }),
     );
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { role: 'SUPER_ADMIN', status: 'ACTIVE', deletedAt: null },
+      }),
+    );
     expect(email.sendNewJoinNetworkRequestToAdmin).toHaveBeenCalledTimes(2);
     expect(email.sendNewJoinNetworkRequestToAdmin).toHaveBeenCalledWith(
       expect.objectContaining({
