@@ -268,6 +268,7 @@ export class AnalyticsService {
       {
         month: string;
         assigned: boolean;
+        followed_up_outside: boolean;
         viewed: boolean;
         with_action: boolean;
         hours_to_open: number | null;
@@ -276,6 +277,7 @@ export class AnalyticsService {
       SELECT
         to_char(nr.created_at + INTERVAL '4 hours', 'YYYY-MM') AS month,
         (nr.assigned_organisation_id IS NOT NULL) AS assigned,
+        nr.followed_up_outside AS followed_up_outside,
         (v.first_view IS NOT NULL) AS viewed,
         (e.first_action IS NOT NULL) AS with_action,
         (EXTRACT(EPOCH FROM (LEAST(v.first_view, e.first_action) - nr.created_at)) / 3600.0)::float8 AS hours_to_open
@@ -301,6 +303,7 @@ export class AnalyticsService {
     return rows.map((r) => ({
       month: r.month,
       assigned: r.assigned,
+      followedUpOutside: r.followed_up_outside,
       viewed: r.viewed,
       withAction: r.with_action,
       hoursToOpen: r.hours_to_open === null ? null : Number(r.hours_to_open),

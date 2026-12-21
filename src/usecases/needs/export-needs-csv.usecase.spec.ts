@@ -34,10 +34,10 @@ describe('ExportNeedsCsvUseCase', () => {
     expect(filename).toMatch(/^needs-\d{4}-\d{2}-\d{2}\.csv$/);
     const lines = csv.slice(1).split('\r\n');
     expect(lines[0]).toBe(
-      '"created_at","status","full_name","contact_method","contact_value","region","tags","description","assigned_organisation","id"',
+      '"created_at","status","full_name","contact_method","contact_value","region","tags","description","assigned_organisation","followed_up_outside","id"',
     );
     expect(lines[1]).toBe(
-      '"2026-03-02T00:30:00.000+04:00","In progress","Անի Պետրոսյան","phone","\'+37477000000","Yerevan","Food; Housing","Need =food","Org ""A""","n1"',
+      '"2026-03-02T00:30:00.000+04:00","In progress","Անի Պետրոսյան","phone","\'+37477000000","Yerevan","Food; Housing","Need =food","Org ""A""","no","n1"',
     );
   });
 
@@ -48,7 +48,7 @@ describe('ExportNeedsCsvUseCase', () => {
       needsService as any,
     ).execute({});
     expect(csv.slice(1).split('\r\n')[1]).toContain(
-      '"phone","\'+37477000000","","","Need =food","","n1"',
+      '"phone","\'+37477000000","","","Need =food","","no","n1"',
     );
   });
 });

@@ -6,11 +6,24 @@ const BASE: NeedIndicatorsResult = {
   requests: {
     total: 3,
     monthly: [
-      { month: '2026-11', total: 3, assigned: 3, opened: 2 },
-      { month: '2026-12', total: 0, assigned: 0, opened: 0 },
+      {
+        month: '2026-11',
+        total: 3,
+        assigned: 3,
+        followedUpOutside: 1,
+        opened: 2,
+      },
+      {
+        month: '2026-12',
+        total: 0,
+        assigned: 0,
+        followedUpOutside: 0,
+        opened: 0,
+      },
     ],
   },
   assigned: { count: 3, share: 1 },
+  followedUpOutside: { count: 1, share: 0.3333 },
   opened: {
     count: 2,
     share: 0.6667,
@@ -39,13 +52,15 @@ describe('ExportNeedIndicatorsCsvUseCase', () => {
     expect(out.filename).toBe('indicators-2026-11-01-2026-12-16.csv');
     expect(out.csv.startsWith('\uFEFF')).toBe(true);
     expect(lines.slice(0, 4)).toEqual([
-      '"month","total","assigned","assigned_share","opened","opened_share"',
-      '"2026-11","3","3","1","2","0.6667"',
-      '"2026-12","0","0","0","0","0"',
+      '"month","total","assigned","assigned_share","followed_up_outside","followed_up_outside_share","opened","opened_share"',
+      '"2026-11","3","3","1","1","0.3333","2","0.6667"',
+      '"2026-12","0","0","0","0","0","0","0"',
       '',
     ]);
     expect(lines).toContain('"metric","value"');
     expect(lines).toContain('"requests_total","3"');
+    expect(lines).toContain('"followed_up_outside_count","1"');
+    expect(lines).toContain('"followed_up_outside_share","0.3333"');
     expect(lines).toContain('"median_hours_to_first_open","4.5"');
     expect(lines.join('\n')).not.toContain('uptime');
   });

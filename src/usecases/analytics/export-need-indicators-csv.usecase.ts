@@ -8,6 +8,8 @@ const HEADER = [
   'total',
   'assigned',
   'assigned_share',
+  'followed_up_outside',
+  'followed_up_outside_share',
   'opened',
   'opened_share',
 ];
@@ -27,6 +29,8 @@ export class ExportNeedIndicatorsCsvUseCase {
       m.total,
       m.assigned,
       share(m.assigned, m.total),
+      m.followedUpOutside,
+      share(m.followedUpOutside, m.total),
       m.opened,
       share(m.opened, m.assigned),
     ]);
@@ -38,6 +42,8 @@ export class ExportNeedIndicatorsCsvUseCase {
       ['requests_total', ind.requests.total],
       ['assigned_count', ind.assigned.count],
       ['assigned_share', ind.assigned.share],
+      ['followed_up_outside_count', ind.followedUpOutside.count],
+      ['followed_up_outside_share', ind.followedUpOutside.share],
       ['opened_count', ind.opened.count],
       ['opened_share', ind.opened.share],
       ['opened_viewed', ind.opened.viewed],
