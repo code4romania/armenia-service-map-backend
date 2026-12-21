@@ -55,11 +55,24 @@ describe('GetNeedIndicatorsUseCase', () => {
       requests: {
         total: 2,
         monthly: [
-          { month: '2026-11', total: 1, assigned: 1, opened: 1 },
-          { month: '2026-12', total: 1, assigned: 0, opened: 0 },
+          {
+            month: '2026-11',
+            total: 1,
+            assigned: 1,
+            followedUpOutside: 0,
+            opened: 1,
+          },
+          {
+            month: '2026-12',
+            total: 1,
+            assigned: 0,
+            followedUpOutside: 0,
+            opened: 0,
+          },
         ],
       },
       assigned: { count: 1, share: 0.5 },
+      followedUpOutside: { count: 0, share: 0 },
       opened: {
         count: 1,
         share: 1,

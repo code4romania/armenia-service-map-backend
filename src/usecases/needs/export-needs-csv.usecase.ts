@@ -24,6 +24,7 @@ const HEADER = [
   'tags',
   'description',
   'assigned_organisation',
+  'followed_up_outside',
   'id',
 ];
 
@@ -53,6 +54,7 @@ export class ExportNeedsCsvUseCase {
         r.tags.map((t) => t.needTag.name).join('; '),
         r.description,
         r.assignedOrganisation?.name ?? '',
+        r.followedUpOutside ? 'yes' : 'no',
         r.id,
       ]),
     );

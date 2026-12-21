@@ -1,4 +1,11 @@
-import { IsOptional, IsEnum, IsUUID, IsArray, IsString } from 'class-validator';
+import {
+  IsOptional,
+  IsEnum,
+  IsUUID,
+  IsArray,
+  IsString,
+  IsBoolean,
+} from 'class-validator';
 import { NeedStatus } from '../../../common/enums/need-status.enum.js';
 
 export class UpdateNeedDto {
@@ -18,4 +25,9 @@ export class UpdateNeedDto {
   @IsArray()
   @IsUUID(undefined, { each: true })
   tagIds?: string[];
+
+  /** Marks that the request was answered outside the platform (phone, in person, ...). */
+  @IsOptional()
+  @IsBoolean()
+  followedUpOutside?: boolean;
 }

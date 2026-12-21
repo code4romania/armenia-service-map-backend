@@ -50,6 +50,7 @@ enum NeedReportEventType {
   TAG_REMOVED
   ASSIGNED
   TITLE_EDITED
+  FOLLOWED_UP_OUTSIDE
 }
 
 enum NotificationType {
@@ -277,6 +278,8 @@ model NeedReport {
   regionId               String?         @map("region_id")
   status                 NeedStatus      @default(NEW)
   assignedOrganisationId String?         @map("assigned_organisation_id")
+  followedUpOutside      Boolean         @default(false) @map("followed_up_outside")
+  followedUpOutsideAt    DateTime?       @map("followed_up_outside_at")
   createdAt              DateTime        @default(now()) @map("created_at")
   updatedAt              DateTime        @updatedAt @map("updated_at")
 

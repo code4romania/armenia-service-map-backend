@@ -125,9 +125,12 @@ export class NeedsService {
     status?: NeedStatus;
     assignedOrganisationId?: string | null;
     tagIds?: string[];
+    followedUpOutside?: boolean;
   }, actorUserId?: string) {
     const existingNeed = await this.findOne(id);
-    const { tagIds, ...needData } = data;
+    const { tagIds, followedUpOutside, ...needData } = data;
+    const followUpChanged =
+      followedUpOutside !== undefined && followedUpOutside !== existingNeed.followedUpOutside;
     const effectiveActorId = actorUserId ?? (await this.resolveSystemUserId());
     if (!effectiveActorId) {
       throw this.exceptions.badRequest('No available user to attribute need event');
@@ -144,6 +147,12 @@ export class NeedsService {
         where: { id },
         data: {
           ...needData,
+          ...(followUpChanged
+            ? {
+                followedUpOutside,
+                followedUpOutsideAt: followedUpOutside ? new Date() : null,
+              }
+            : {}),
           ...(tagIds !== undefined
             ? { tags: { create: tagIds.map((needTagId) => ({ needTagId })) } }
             : {}),
@@ -166,6 +175,16 @@ export class NeedsService {
           eventType: NeedReportEventType.TITLE_EDITED,
           content: 'Need title was updated',
           metadata: { from: existingNeed.title, to: data.title },
+        });
+      }
+
+      if (followUpChanged) {
+        events.push({
+          eventType: NeedReportEventType.FOLLOWED_UP_OUTSIDE,
+          content: followedUpOutside
+            ? 'Marked as followed up outside the platform'
+            : 'Unmarked as followed up outside the platform',
+          metadata: { value: followedUpOutside },
         });
       }
 

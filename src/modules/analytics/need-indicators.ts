@@ -9,6 +9,8 @@ export interface NeedIndicatorRow {
   /** YYYY-MM of createdAt in Yerevan time. */
   month: string;
   assigned: boolean;
+  /** Marked as answered outside the platform (phone, in person, ...). */
+  followedUpOutside: boolean;
   /** Viewed by a user of the assigned organisation. */
   viewed: boolean;
   /** At least one non-ASSIGNED event by a user of the assigned organisation. */
@@ -21,12 +23,15 @@ export interface MonthlyIndicator {
   month: string;
   total: number;
   assigned: number;
+  followedUpOutside: number;
   opened: number;
 }
 
 export interface NeedIndicators {
   requests: { total: number; monthly: MonthlyIndicator[] };
   assigned: { count: number; share: number };
+  /** Share is of all requests received in the period. */
+  followedUpOutside: { count: number; share: number };
   opened: {
     count: number;
     share: number;
@@ -93,11 +98,12 @@ export function computeNeedIndicators(
   const byMonth = new Map<string, MonthlyIndicator>(
     monthsBetween(from, to).map((month) => [
       month,
-      { month, total: 0, assigned: 0, opened: 0 },
+      { month, total: 0, assigned: 0, followedUpOutside: 0, opened: 0 },
     ]),
   );
 
   let assigned = 0;
+  let followedUpOutside = 0;
   let opened = 0;
   let viewed = 0;
   let withAction = 0;
@@ -107,10 +113,20 @@ export function computeNeedIndicators(
     let bucket = byMonth.get(row.month);
     if (!bucket) {
       // Defensive: should not happen when rows come from the same period.
-      bucket = { month: row.month, total: 0, assigned: 0, opened: 0 };
+      bucket = {
+        month: row.month,
+        total: 0,
+        assigned: 0,
+        followedUpOutside: 0,
+        opened: 0,
+      };
       byMonth.set(row.month, bucket);
     }
     bucket.total += 1;
+    if (row.followedUpOutside) {
+      followedUpOutside += 1;
+      bucket.followedUpOutside += 1;
+    }
     if (!row.assigned) continue;
 
     assigned += 1;
@@ -134,6 +150,10 @@ export function computeNeedIndicators(
       ),
     },
     assigned: { count: assigned, share: share(assigned, rows.length) },
+    followedUpOutside: {
+      count: followedUpOutside,
+      share: share(followedUpOutside, rows.length),
+    },
     opened: {
       count: opened,
       share: share(opened, assigned),
